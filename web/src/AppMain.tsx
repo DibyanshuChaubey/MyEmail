@@ -1,5 +1,5 @@
 import {
-  Activity, AlertTriangle, ArrowDownToLine, ArrowRight, CalendarDays,
+  Activity, AlertTriangle, ArrowDownToLine, ArrowLeft, ArrowRight, CalendarDays,
   Check, CheckCircle2, Clock3, Database, FileDown, FileSpreadsheet,
   History, LayoutDashboard, LoaderCircle, LockKeyhole, Mail, Search,
   Settings, ShieldCheck, Type, Upload, Users, X, XCircle,
@@ -112,7 +112,7 @@ function MetricCard({ label, value, caption, icon: Icon, tone }: {
 }
 
 function App() {
-  const [page, setPage] = useState<PageId>('dashboard')
+  const [page, setPage] = useState<PageId>('upload')
   const [records, setRecords] = useState<CampaignRecord[]>([])
   const [batch, setBatch] = useState<ProcessedBatch | null>(null)
   const [reports, setReports] = useState<SavedReport[]>([])
@@ -243,7 +243,7 @@ function App() {
         search={search} setSearch={setSearch} sender={sender} setSender={setSender} senders={senders}
         status={status} setStatus={setStatus} fromDate={fromDate} setFromDate={setFromDate} toDate={toDate} setToDate={setToDate}
         clearFilters={() => { setSearch(''); setSender('all'); setStatus('all'); setFromDate(''); setToDate('') }} />
-      case 'upload': return <UploadPage busy={busy} batch={batch} records={records} dropActive={dropActive}
+      case 'upload': return <UploadPage focused={!records.length} busy={busy} batch={batch} records={records} dropActive={dropActive}
         setDropActive={setDropActive} onDrop={onDrop} onChoose={() => inputRef.current?.click()}
         onSave={saveCurrent} onTemplate={downloadTemplate} />
       case 'campaigns': return <CampaignsPage records={sorted} search={search} setSearch={setSearch} sortBy={sortBy} sortKey={sortKey} sortDirection={sortDirection} />
@@ -258,6 +258,31 @@ function App() {
     }
   }
 
+  if (!records.length) {
+    return <div className="preupload-shell">
+      <header className="preupload-header">
+        <div className="brand preupload-brand">
+          <span className="brand-mark"><Activity size={20} /></span>
+          <span className="brand-copy"><strong>MyEmail</strong><small>EMAIL PERFORMANCE</small></span>
+        </div>
+        <button className={`button button-small ${page === 'history' ? 'button-primary' : 'button-secondary'}`}
+          onClick={() => setPage((currentPage) => currentPage === 'history' ? 'upload' : 'history')}>
+          {page === 'history' ? <ArrowLeft size={15} /> : <History size={15} />}
+          {page === 'history' ? 'Back to import' : 'History'}
+        </button>
+      </header>
+      <main className="preupload-main">
+        <div className="page-heading"><div><p>{pageInfo[page].subtitle}</p><h1>{pageInfo[page].title}</h1></div></div>
+        {(error || notice) && <div className={`notice-banner ${error ? 'error' : 'success'}`} role={error ? 'alert' : 'status'}>
+          {error ? <AlertTriangle size={17} /> : <CheckCircle2 size={17} />}<span>{error || notice}</span>
+          <button onClick={() => { setError(''); setNotice('') }} aria-label="Dismiss message"><X size={16} /></button>
+        </div>}
+        {pageContent()}
+      </main>
+      <input ref={inputRef} hidden type="file" accept=".csv,.xlsx,.xls" multiple onChange={onChooseFiles} />
+    </div>
+  }
+
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand">
@@ -268,7 +293,7 @@ function App() {
       <nav className="navigation" aria-label="Main navigation">
         {groups.map((group) => <div className="nav-group" key={group.title}>
           <p className="nav-group-title">{group.title}</p>
-          {group.items.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${page === id ? 'active' : ''}`} onClick={() => setPage(id)}>
+          {group.items.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${page === id ? 'active' : ''}`} disabled={!records.length && id !== 'history'} title={!records.length && id !== 'history' ? 'Import a report to unlock' : undefined} onClick={() => setPage(id)}>
             <Icon size={17} strokeWidth={1.8} /><span>{label}</span>
             {id === 'anomalies' && insights.length > 0 && <span className="nav-count">{insights.length}</span>}
           </button>)}
@@ -379,6 +404,7 @@ function Dashboard(props: {
 }
 
 function UploadPage(props: {
+  focused: boolean
   busy: boolean; batch: ProcessedBatch | null; records: CampaignRecord[]; dropActive: boolean
   setDropActive: (value: boolean) => void; onDrop: (event: DragEvent<HTMLDivElement>) => void
   onChoose: () => void; onSave: () => void; onTemplate: () => void
@@ -402,11 +428,13 @@ function UploadPage(props: {
       <button className="button button-primary" disabled={props.busy} onClick={props.onChoose}><Upload size={16} /> Choose files</button>
       <span className="drop-privacy"><LockKeyhole size={13} /> File contents are read locally in your browser.</span>
     </div>
-    <div className="upload-support-row">
-      <Card className="upload-info-card"><span className="info-icon blue"><FileSpreadsheet size={18} /></span><div><strong>Keep the original report</strong><p>We use the campaign fields we recognize and leave unrelated columns out of the analysis.</p></div></Card>
-      <Card className="upload-info-card"><span className="info-icon green"><ShieldCheck size={18} /></span><div><strong>Check before importing</strong><p>Warnings and rejected rows are visible before you save a report to browser history.</p></div></Card>
-    </div>
-    <div className="template-row"><span>Need the expected column names?</span><button className="text-button" onClick={props.onTemplate}><ArrowDownToLine size={15} /> Download a template</button></div>
+    {!props.focused && <>
+      <div className="upload-support-row">
+        <Card className="upload-info-card"><span className="info-icon blue"><FileSpreadsheet size={18} /></span><div><strong>Keep the original report</strong><p>We use the campaign fields we recognize and leave unrelated columns out of the analysis.</p></div></Card>
+        <Card className="upload-info-card"><span className="info-icon green"><ShieldCheck size={18} /></span><div><strong>Check before importing</strong><p>Warnings and rejected rows are visible before you save a report to browser history.</p></div></Card>
+      </div>
+      <div className="template-row"><span>Need the expected column names?</span><button className="text-button" onClick={props.onTemplate}><ArrowDownToLine size={15} /> Download a template</button></div>
+    </>}
     {props.batch && <>
       <Card className="batch-summary-card">
         <div className="batch-summary-heading"><div><CheckCircle2 size={20} /><div><h2>Report ready to review</h2><p>{props.batch.files.join(' · ')}</p></div></div><StatusBadge status={props.batch.summary.rejected ? 'Warning' : 'Valid'} /></div>

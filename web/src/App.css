@@ -6,6 +6,47 @@
   background: var(--page);
 }
 
+.preupload-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+}
+
+.preupload-header {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(18px, 5vw, 56px);
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.preupload-brand {
+  padding: 0;
+}
+
+.preupload-main {
+  width: min(920px, calc(100% - 48px));
+  flex: 1;
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+.preupload-main .page-heading {
+  min-height: auto;
+  margin-bottom: 22px;
+}
+
+.preupload-main .page-heading h1 {
+  font-size: 30px;
+}
+
+.preupload-main .drop-zone {
+  min-height: 320px;
+}
+
 .sidebar {
   position: sticky;
   top: 0;
@@ -120,9 +161,14 @@
   transition: background .16s ease, color .16s ease;
 }
 
-.nav-item:hover {
+.nav-item:hover:not(:disabled) {
   color: #263248;
   background: #f7f8fb;
+}
+
+.nav-item:disabled {
+  color: #a0a5b1;
+  cursor: not-allowed;
 }
 
 .nav-item.active {
@@ -712,6 +758,10 @@ button:focus-visible {
 }
 
 @media (max-width: 700px) {
+  .preupload-header { min-height: 62px; padding: 0 16px; }
+  .preupload-main { width: calc(100% - 28px); padding: 28px 0; }
+  .preupload-main .page-heading h1 { font-size: 23px; }
+  .preupload-main .drop-zone { min-height: 280px; }
   .app-shell { display: block; min-height: 100vh; padding-bottom: 66px; }
   .sidebar { position: fixed; top: auto; bottom: 0; width: 100%; height: 62px; display: block; padding: 5px 8px; border-top: 1px solid var(--line); border-right: 0; }
   .brand, .workspace-label, .sidebar-bottom, .nav-group-title { display: none; }
