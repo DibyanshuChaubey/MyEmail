@@ -262,7 +262,7 @@ function App() {
     <aside className="sidebar">
       <div className="brand">
         <span className="brand-mark"><Activity size={20} /></span>
-        <span className="brand-copy"><strong>Campaign Studio</strong><small>EMAIL PERFORMANCE</small></span>
+        <span className="brand-copy"><strong>MyEmail</strong><small>EMAIL PERFORMANCE</small></span>
       </div>
       <div className="workspace-label"><span className="workspace-dot" /> MY WORKSPACE</div>
       <nav className="navigation" aria-label="Main navigation">
@@ -276,13 +276,13 @@ function App() {
       </nav>
       <div className="sidebar-bottom">
         <div className="privacy-card"><LockKeyhole size={16} /><div><strong>Private by design</strong><span>Files stay in this browser.</span></div></div>
-        <div className="profile-row"><div className="profile-avatar">CS</div><div><strong>Local workspace</strong><span>Personal account</span></div><Settings size={16} /></div>
+        <div className="profile-row"><div className="profile-avatar">ME</div><div><strong>Local workspace</strong><span>Personal account</span></div><Settings size={16} /></div>
       </div>
     </aside>
 
     <main className="main-area">
       <header className="topbar">
-        <div className="breadcrumb"><span>CAMPAIGN STUDIO</span><i>/</i><strong>{current.title}</strong></div>
+        <div className="breadcrumb"><span>MYEMAIL</span><i>/</i><strong>{current.title}</strong></div>
         <div className="topbar-actions">
           {records.length > 0 && <span className="local-status"><i /> Saved locally</span>}
           {page !== 'upload' && <button className="button button-primary button-small" onClick={() => setPage('upload')}><Upload size={15} /> Import reports</button>}

@@ -1,4 +1,4 @@
-# Campaign Studio
+# MyEmail
 
 A browser-based email campaign reporting workspace. Import CSV, XLS, and XLSX reports, inspect campaign and sender performance, review data quality, and export CSV, Excel, or PDF reports.
 
